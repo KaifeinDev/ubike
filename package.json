@@ -18,15 +18,19 @@
     "@nuxt/image": "2.0.0",
     "@nuxt/scripts": "0.13.0",
     "@nuxtjs/supabase": "2.0.1",
+    "@prisma/adapter-pg": "^7.1.0",
+    "@prisma/client": "^7.1.0",
     "@tailwindcss/vite": "^4.1.17",
+    "@types/node": "^24.10.1",
     "@unhead/vue": "^2.0.3",
     "dotenv": "^17.2.3",
-    "drizzle-orm": "^0.44.7",
     "eslint": "^9.0.0",
     "nuxt": "^4.2.1",
+    "pg": "^8.16.3",
     "postgres": "^3.4.7",
     "supabase": "^2.63.1",
     "tailwindcss": "^4.1.17",
+    "tsx": "^4.21.0",
     "vue": "^3.5.25",
     "vue-router": "^4.6.3"
   },
@@ -36,6 +40,7 @@
     "unrs-resolver"
   ],
   "devDependencies": {
-    "drizzle-kit": "^0.31.7"
+    "@types/pg": "^8.15.6",
+    "prisma": "^7.1.0"
   }
 }
