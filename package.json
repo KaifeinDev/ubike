@@ -10,6 +10,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@google-cloud/bigquery": "^8.1.1",
     "@google-cloud/pubsub": "^5.2.0",
     "@nuxt/eslint": "1.11.0",
     "@nuxt/fonts": "0.12.1",

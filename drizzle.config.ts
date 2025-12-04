@@ -4,7 +4,7 @@ import { defineConfig } from "drizzle-kit";
 config({ path: ".env" });
 
 export default defineConfig({
-  schema: "./db/schema.ts",
+  schema: "./server/db/schema.ts",
   out: "./supabase/migrations",
   dialect: "postgresql",
   dbCredentials: {

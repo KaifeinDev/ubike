@@ -11,7 +11,7 @@ const successMessage = ref("");
 const errorMessage = ref("");
 
 const assignTask = async () => {
-  if (!form.value.assignedTo || !form.value.task) {
+  if (!form.value.assignedTo || !form.value.title) {
     errorMessage.value = "Please fill in all required fields";
     return;
   }
@@ -21,9 +21,33 @@ const assignTask = async () => {
   successMessage.value = "";
 
   try {
+    const mockUbikeTask = {
+      id: 1, // 隨機產生一個任務 ID
+      from: {
+        id: "500101001",
+        name: "台大資訊大樓",
+        area: "大安區",
+        latitude: 25.01,
+        longitude: 121.54
+      },
+      to: {
+        id: "500101002",
+        name: "捷運公館站",
+        area: "大安區",
+        latitude: 25.02,
+        longitude: 121.53
+      },
+      // 這裡可以放入原本表單的資訊當作備註，但後端其實沒存這些
+      note: form.value.title 
+    };
     const response = await $fetch("/api/assign", {
       method: "POST",
-      body: form.value,
+      body: {
+        // 後端要求 assignedTo 必須是 number，所以要轉型
+        assignedTo: parseInt(form.value.assignedTo), 
+        // 傳送上面構造好的複雜物件，而不是 form.value.title
+        task: mockUbikeTask 
+      },
     });
 
     successMessage.value = `Task assigned successfully! (ID: ${response.messageId})`;
@@ -31,7 +55,9 @@ const assignTask = async () => {
     // Reset form
     form.value = {
       assignedTo: "",
-      task: "",
+      title: "",
+      description: "",
+      priority: "medium", 
     };
 
     setTimeout(() => (successMessage.value = ""), 5000);
