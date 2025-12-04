@@ -5,5 +5,8 @@ export interface Task {
   id: number;
   from: Station;
   to: Station;
-  assignee: Employee;
+  assignee: Employee | null;
+  finished: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }

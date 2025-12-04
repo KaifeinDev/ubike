@@ -1,9 +1,10 @@
 <script setup lang="ts">
-const employees = await $fetch<{ id: string; name: string }[]>("/api/employee");
+const employees = await $fetch<{ id: number; name: string }[]>("/api/employee");
+const unassignedTasks = await $fetch<Task[]>("/api/unassigned-tasks");
 
-const form = ref({
-  assignedTo: "",
-  task: "",
+const form = ref<{ assignedTo: number; task: Task | null }>({
+  assignedTo: -1,
+  task: null,
 });
 
 const isSubmitting = ref(false);
@@ -50,7 +51,7 @@ const assignTask = async () => {
       },
     });
 
-    successMessage.value = `Task assigned successfully! (ID: ${response.messageId})`;
+    // successMessage.value = `Task assigned successfully! (ID: ${response.messageId})`;
 
     // Reset form
     form.value = {
@@ -88,53 +89,27 @@ const assignTask = async () => {
               required
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              <option value="">Select an employee</option>
+              <option value="-1">Select an employee</option>
               <option v-for="emp in employees" :key="emp.id" :value="emp.id">
                 {{ emp.name }}
               </option>
             </select>
           </div>
 
-          <!-- Task Title -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"> Task Title * </label>
-            <input
-              v-model="form.title"
-              type="text"
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Select task to assign *
+            </label>
+            <select
+              v-model="form.task"
               required
-              placeholder="e.g., Complete quarterly report"
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-          </div>
-
-          <!-- Description -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"> Description </label>
-            <textarea
-              v-model="form.description"
-              rows="3"
-              placeholder="Additional details..."
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
-
-          <!-- Priority -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"> Priority </label>
-            <div class="flex gap-4">
-              <label class="flex items-center">
-                <input v-model="form.priority" type="radio" value="low" class="mr-2" >
-                <span class="text-sm">Low</span>
-              </label>
-              <label class="flex items-center">
-                <input v-model="form.priority" type="radio" value="medium" class="mr-2" >
-                <span class="text-sm">Medium</span>
-              </label>
-              <label class="flex items-center">
-                <input v-model="form.priority" type="radio" value="high" class="mr-2" >
-                <span class="text-sm">High</span>
-              </label>
-            </div>
+              <option value="null">Select a task</option>
+              <option v-for="task in unassignedTasks" :key="task.id" :value="task">
+                {{ task.from.name }} - {{ task.to.name }}
+              </option>
+            </select>
           </div>
 
           <!-- Success Message -->

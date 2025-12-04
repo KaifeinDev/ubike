@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Employee {
+  id        Int     @id @default(autoincrement())
+  name      String
+  available Boolean @default(true)
+
+  tasks Task[]
+}
+
+model Station {
+  id        Int    @id @default(autoincrement())
+  name      String
+  area      String
+  address   String
+  longitude Float
+  latitude  Float
+
+  froms Task[] @relation("FromStation")
+  tos   Task[] @relation("ToStation")
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  assigneeId Int? @map("assignee_id")
+  fromId     Int @map("from_id")
+  toId       Int @map("to_id")
+  finished    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  assignee Employee? @relation(fields: [assigneeId], references: [id])
+  from     Station   @relation("FromStation", fields: [fromId], references: [id])
+  to       Station   @relation("ToStation", fields: [toId], references: [id])
+}
