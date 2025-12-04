@@ -1,9 +1,11 @@
 <script setup lang="ts">
-const employees = await $fetch<{ id: number; name: string }[]>("/api/employee");
-const unassignedTasks = await $fetch<Task[]>("/api/unassigned-tasks");
+// 1. 改用 useFetch 確保 SSR 和客戶端切換正常 (給予空陣列預設值以免 undefined)
+const { data: employees } = await useFetch<any[]>("/api/employee", { default: () => [] });
+const { data: unassignedTasks } = await useFetch<any[]>("/api/unassigned-tasks", { default: () => [] });
 
-const form = ref<{ assignedTo: number; task: Task | null }>({
-  assignedTo: -1,
+// 定義表單結構
+const form = ref<{ assignedTo: number; task: any | null }>({
+  assignedTo: -1, // -1 代表未選擇
   task: null,
 });
 
@@ -12,7 +14,9 @@ const successMessage = ref("");
 const errorMessage = ref("");
 
 const assignTask = async () => {
-  if (!form.value.assignedTo || !form.value.title) {
+  // 【關鍵修正 1】: 檢查條件改成 assignedTo (不能是-1) 和 task (不能是 null)
+  // 原本的 !form.value.title 會導致錯誤，因為現在沒有 title 這個欄位了
+  if (form.value.assignedTo === -1 || !form.value.task) {
     errorMessage.value = "Please fill in all required fields";
     return;
   }
@@ -22,48 +26,29 @@ const assignTask = async () => {
   successMessage.value = "";
 
   try {
-    const mockUbikeTask = {
-      id: 1, // 隨機產生一個任務 ID
-      from: {
-        id: "500101001",
-        name: "台大資訊大樓",
-        area: "大安區",
-        latitude: 25.01,
-        longitude: 121.54
-      },
-      to: {
-        id: "500101002",
-        name: "捷運公館站",
-        area: "大安區",
-        latitude: 25.02,
-        longitude: 121.53
-      },
-      // 這裡可以放入原本表單的資訊當作備註，但後端其實沒存這些
-      note: form.value.title 
-    };
     const response = await $fetch("/api/assign", {
       method: "POST",
       body: {
-        // 後端要求 assignedTo 必須是 number，所以要轉型
-        assignedTo: parseInt(form.value.assignedTo), 
-        // 傳送上面構造好的複雜物件，而不是 form.value.title
-        task: mockUbikeTask 
+        // 轉型成數字 (雖然 v-model 綁定初始值為數字通常沒問題，但轉型比較保險)
+        assignedTo: Number(form.value.assignedTo),
+        
+        // 【關鍵修正 2】: 不要再傳 mockUbikeTask 了，直接傳使用者選到的 task
+        task: form.value.task 
       },
     });
 
-    // successMessage.value = `Task assigned successfully! (ID: ${response.messageId})`;
+    successMessage.value = `Task assigned successfully!`;
 
-    // Reset form
+    // 【關鍵修正 3】: 重置表單要回到正確的初始狀態
     form.value = {
-      assignedTo: "",
-      title: "",
-      description: "",
-      priority: "medium", 
+      assignedTo: -1,
+      task: null,
     };
 
     setTimeout(() => (successMessage.value = ""), 5000);
   } catch (err: any) {
     errorMessage.value = err.data?.message || "Failed to assign task";
+    console.error(err);
   } finally {
     isSubmitting.value = false;
   }
@@ -79,7 +64,7 @@ const assignTask = async () => {
         <h2 class="text-xl font-semibold mb-6">Assign New Task</h2>
 
         <form class="space-y-4" @submit.prevent="assignTask">
-          <!-- Employee Selection -->
+          
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">
               Assign to Employee *
@@ -89,7 +74,7 @@ const assignTask = async () => {
               required
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              <option value="-1">Select an employee</option>
+              <option :value="-1">Select an employee</option>
               <option v-for="emp in employees" :key="emp.id" :value="emp.id">
                 {{ emp.name }}
               </option>
@@ -105,14 +90,13 @@ const assignTask = async () => {
               required
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              <option value="null">Select a task</option>
+              <option :value="null">Select a task</option>
               <option v-for="task in unassignedTasks" :key="task.id" :value="task">
-                {{ task.from.name }} - {{ task.to.name }}
+                {{ task.from.name }} ➝ {{ task.to.name }} (ID: {{ task.id }})
               </option>
             </select>
           </div>
 
-          <!-- Success Message -->
           <div
             v-if="successMessage"
             class="p-4 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm"
@@ -120,7 +104,6 @@ const assignTask = async () => {
             {{ successMessage }}
           </div>
 
-          <!-- Error Message -->
           <div
             v-if="errorMessage"
             class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm"
@@ -128,7 +111,6 @@ const assignTask = async () => {
             {{ errorMessage }}
           </div>
 
-          <!-- Submit Button -->
           <button
             type="submit"
             :disabled="isSubmitting"
