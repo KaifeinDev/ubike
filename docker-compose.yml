@@ -8,6 +8,8 @@ services:
       context: .
       dockerfile: dockerfile
       target: runner
+      args:
+        - DATABASE_URL=${DATABASE_URL}
     ports:
       - "${PORT:-3000}:3000"
     env_file:

@@ -3,17 +3,25 @@ FROM oven/bun:1.3-alpine AS builder
 
 WORKDIR /app
 
+# Accept DATABASE_URL as build argument (only needed for prisma generate)
+ARG DATABASE_URL
+ENV DATABASE_URL=${DATABASE_URL:-postgresql://dummy:dummy@localhost:5432/dummy?schema=public}
+
 # Copy package files
 COPY package.json bun.lockb ./
 
 # Install all dependencies (including devDependencies for build)
 RUN bun install --frozen-lockfile
 
-# Copy source code
-COPY . .
+# Copy prisma schema first
+COPY server/prisma ./server/prisma
 
 # Generate Prisma Client
-RUN bunx prisma generate
+# The DATABASE_URL is only used to read the schema, not to connect to the database
+RUN bunx prisma generate --schema=./server/prisma/schema.prisma
+
+# Now copy the rest of the source code
+COPY . .
 
 # Build the application
 RUN bun run build
