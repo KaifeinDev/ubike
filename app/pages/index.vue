@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 // 定義資料型別
 interface StationStatus {
