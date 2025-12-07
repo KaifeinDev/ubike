@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  // 只針對這個頁面：告訴 Nuxt 只要網址變了，就視為不同頁面
+  key: (route) => route.fullPath
+});
 import { useTaskNotifications } from "~/composables/useTaskNotifications";
 
 const route = useRoute();
