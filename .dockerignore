@@ -1,6 +1,5 @@
 # Dependencies
 node_modules
-bun.lockb
 
 # Build outputs
 .output
@@ -20,6 +19,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+bun-debug.log*
 
 # OS files
 .DS_Store
