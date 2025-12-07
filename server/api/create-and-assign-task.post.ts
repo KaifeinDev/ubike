@@ -90,14 +90,14 @@ const validateBody = (body: any): { assignedTo: number; fromId: number; toId: nu
     });
   }
 
-  if (isNaN(fromId) || fromId <= 0) {
+  if (isNaN(fromId) || fromId < 0) {
     throw createError({
       statusCode: 400,
       message: 'Missing or invalid `fromId` (station id) field',
     });
   }
 
-  if (isNaN(toId) || toId <= 0) {
+  if (isNaN(toId) || toId < 0) {
     throw createError({
       statusCode: 400,
       message: 'Missing or invalid `toId` (station id) field',

@@ -37,14 +37,14 @@ const validateBody = (body: any): { fromId: number; toId: number } => {
   const fromId = parseInt(body.fromId, 10);
   const toId = parseInt(body.toId, 10);
 
-  if (Number.isNaN(fromId) || fromId <= 0) {
+  if (Number.isNaN(fromId) || fromId < 0) {
     throw createError({
       statusCode: 400,
       message: "Missing or invalid `fromId` (station id) field",
     });
   }
 
-  if (Number.isNaN(toId) || toId <= 0) {
+  if (Number.isNaN(toId) || toId < 0) {
     throw createError({
       statusCode: 400,
       message: "Missing or invalid `toId` (station id) field",
