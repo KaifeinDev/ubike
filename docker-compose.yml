@@ -10,6 +10,8 @@ services:
       target: runner
     ports:
       - "${PORT:-3000}:3000"
+    env_file:
+      - .env
     environment:
       - NODE_ENV=production
       - GCP_PROJECT_ID=${GCP_PROJECT_ID}
