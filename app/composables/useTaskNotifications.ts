@@ -9,7 +9,7 @@ export function useTaskNotifications(userId: string) {
   const connect = () => {
     if (eventSource) return;
 
-    eventSource = new EventSource(`/api/notifications/${userId}`);
+    eventSource = new EventSource(`/api/notification/${userId}`);
 
     eventSource.onopen = () => {
       isConnected.value = true;
@@ -24,6 +24,7 @@ export function useTaskNotifications(userId: string) {
         if (message.type === "connected") {
           console.log("Connected to notification stream");
         } else if (message.type === "task") {
+          console.log(message)
           tasks.value.unshift(message.data);
         }
       } catch (err) {

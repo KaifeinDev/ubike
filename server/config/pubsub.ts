@@ -11,7 +11,7 @@ export function getPubSubClient() {
       email: config.gcpClientEmail,
       topic: config.pubsubTopic,
       keyExists: !!config.gcpPrivateKey, // true 代表有抓到
-      keyLength: config.gcpPrivateKey?.length
+      keyLength: config.gcpPrivateKey?.length,
     });
 
     pubSubClient = new PubSub({
@@ -29,7 +29,7 @@ export function getPubSubClient() {
 export async function ensureSubscription(userId: string) {
   const config = useRuntimeConfig();
   const client = getPubSubClient();
-  const subscriptionName = `tasks-${userId}`;
+  const subscriptionName = `projects/datasciencefinal-479211/subscriptions/task-assignments-sub`;
   const topicName = config.pubsubTopic;
 
   try {

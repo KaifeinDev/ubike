@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
 
   // 這是你的 SQL 查詢
   const query = `
-    SELECT 
+    SELECT
       station,
       lat,
       lng,
